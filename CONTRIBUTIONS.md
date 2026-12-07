@@ -6,10 +6,12 @@
 
 | Member | GitHub Username | Git `user.email` | Primary Responsibilities |
 | :--- | :--- | :--- | :--- |
-| `[Member 1]` | `@[username1]` | `[email1@example.com]` | Repository setup, `serial_mandelbrot.py` (Oracle), PNG output verification |
-| `[Member 2]` | `@[username2]` | `[email2@example.com]` | `mpi_mandelbrot.py` (Static row split, `bcast`, `Gatherv`, `MPI.Wtime`) |
-| `[Member 3]` | `@[username3]` | `[email3@example.com]` | `compare.py` (Pixel-by-pixel verification across 1, 2, 3, 6 processes) |
-| `[Member 4]` | `@[username4]` | `[email4@example.com]` | Benchmarking (1, 2, 3, 6 processes), per-rank load imbalance evidence, `README.md` |
+| `Bilal Tareq` | `@bilal-tareq` | `bilaltareq2005@gmail.com` | Repository setup, `.gitignore`, GitHub collaborators & integration |
+| `[Member 2]` | `@[username2]` | `[email2@example.com]` | `serial_mandelbrot.py` (Oracle implementation, 100×100 & 400×300 `.npy`/`.png` verification) |
+| `[Member 3]` | `@[username3]` | `[email3@example.com]` | `mpi_mandelbrot.py` (MPI setup, `comm.bcast`, static row split `get_row_range`) |
+| `[Member 4]` | `@[username4]` | `[email4@example.com]` | `mpi_mandelbrot.py` (`comm.Gatherv` collection on rank 0 & `MPI.Wtime()` timing) |
+| `[Member 5]` | `@[username5]` | `[email5@example.com]` | `compare.py` (Pixel-by-pixel verification across 1, 2, 3, and 6 processes) |
+| `[Member 6]` | `@[username6]` | `[email6@example.com]` | Benchmarking (1, 2, 3, 6 processes), speedup & load imbalance evidence, `README.md` |
 
 ## Git Setup Reminder
 
