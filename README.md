@@ -1,17 +1,18 @@
-# Distributed Mandelbrot (Checkpoint)
+# Distributed Mandelbrot
 
 ## المشكلة
 
-حساب صورة مجموعة Mandelbrot يتطلب تكرار المعادلة $z = z^2 + c$ لكل بكسل على حدة، مما يجعل التنفيذ المتسلسل (Serial) بطيئاً مع زيادة الدقة وعدد التكرارات. الهدف هو توزيع حساب صفوف الصورة على عدة عمليات باستخدام MPI مع التحقق من التطابق التام pixel-by-pixel مع النسخة المتسلسلة وقياس الأداء وتوزيع الحمل (Load Imbalance) قبل الانتقال للتقسيم الديناميكي.
+حساب صورة مجموعة Mandelbrot يتطلب تكرار المعادلة $z = z^2 + c$ لكل بكسل على حدة، مما يجعل التنفيذ المتسلسل (Serial) بطيئاً مع زيادة الدقة وعدد التكرارات. الهدف هو مقارنة التنفيذ المتسلسل مع التوزيع الثابت (MPI Fixed) والتوزيع الديناميكي بمفهوم Master-Worker (MPI Dynamic) مع التحقق من التطابق التام pixel-by-pixel ومعالجة مشكلة الـ Load Imbalance.
 
 ---
 
 ## ملفات المشروع
 
-- `serial_mandelbrot.py`: النسخة المتسلسلة (Oracle) وتحوي الدالة المشتركة `compute_mandelbrot_rows`.
-- `mpi_mandelbrot.py`: النسخة الموزعة بتقسيم ثابت للصفوف (`static row split`)، تبث الإعدادات عبر `comm.bcast`، وتجمع الصفوف على `rank 0` عبر `comm.Gatherv`، وتقيس الوقت عبر `MPI.Wtime()`.
+- `serial_mandelbrot.py`: النسخة المتسلسلة (Oracle) وتحوي الدالة المشتركة `compute_mandelbrot_rows` وتوليد صور `.npy` و`.png` بالألوان.
+- `mpi_mandelbrot.py`: النسخة الموزعة بتقسيم ثابت للصفوف (`MPI Fixed`)، تبث الإعدادات عبر `comm.bcast`، وتجمع الصفوف على `rank 0` عبر `comm.Gatherv`.
+- `mpi_dynamic_mandelbrot.py`: النسخة الموزعة بالتقسيم الديناميكي (`MPI Dynamic Master-Worker`)، حيث يوزع `rank 0` قطع الصفوف (`--chunk-size`, الافتراضي `5`) على الـ workers حسب الطلب لتوازن الأحمال.
 - `compare.py`: يقارن ملفي `.npy` باستخدام `numpy.array_equal` ويطبع `identical` أو إحداثيات وقيم أول بكسل مختلف.
-- `CONTRIBUTIONS.md`: تقسيم أدوار الفريق وتعليمات إعداد Git.
+- `CONTRIBUTIONS.md`: تقسيم أدوار الفريق (6 أعضاء) وتعليمات إعداد Git.
 
 ---
 
@@ -23,34 +24,28 @@
 python serial_mandelbrot.py --width 100 --height 100 --output serial_100x100.npy --png serial_100x100.png
 ```
 
-### 2. تشغيل الـ Serial Oracle (400×300, max_iter=500)
+### 2. تشغيل الـ Serial Oracle (400×300, `max_iter=500`)
 
 ```bash
 python serial_mandelbrot.py
 ```
 
-### 3. تشغيل نسخة MPI (بـ 1، 2، 3، و6 processes)
+### 3. تشغيل نسختي MPI (`1` إلى `6` processes)
 
 على Linux / الكلاستر:
 ```bash
-mpirun -n 1 python3 mpi_mandelbrot.py
-mpirun -n 2 python3 mpi_mandelbrot.py
-mpirun -n 3 python3 mpi_mandelbrot.py
-mpirun -n 6 python3 mpi_mandelbrot.py
+for n in 1 2 3 4 5 6; do
+  mpirun -n $n python3 mpi_mandelbrot.py && python3 compare.py serial_mandelbrot.npy mpi_mandelbrot.npy
+  mpirun -n $n python3 mpi_dynamic_mandelbrot.py && python3 compare.py serial_mandelbrot.npy mpi_dynamic_mandelbrot.npy
+done
 ```
 
-على Windows (MS-MPI):
+على Windows PowerShell (MS-MPI):
 ```powershell
-mpiexec -n 1 python mpi_mandelbrot.py
-mpiexec -n 2 python mpi_mandelbrot.py
-mpiexec -n 3 python mpi_mandelbrot.py
-mpiexec -n 6 python mpi_mandelbrot.py
-```
-
-### 4. مقارنة النتيجتين (Correctness)
-
-```bash
-python compare.py serial_mandelbrot.npy mpi_mandelbrot.npy
+foreach ($n in 1,2,3,4,5,6) {
+  mpiexec -n $n python mpi_mandelbrot.py; python compare.py serial_mandelbrot.npy mpi_mandelbrot.npy
+  mpiexec -n $n python mpi_dynamic_mandelbrot.py; python compare.py serial_mandelbrot.npy mpi_dynamic_mandelbrot.npy
+}
 ```
 
 ---
@@ -59,49 +54,47 @@ python compare.py serial_mandelbrot.npy mpi_mandelbrot.npy
 
 ### التطابق (Correctness)
 
-- **1 process**: `identical (serial_mandelbrot.npy == mpi_mandelbrot.npy, shape=(300, 400), dtype=int32)`
-- **2 processes**: `identical (serial_mandelbrot.npy == mpi_mandelbrot.npy, shape=(300, 400), dtype=int32)`
-- **3 processes**: `identical (serial_mandelbrot.npy == mpi_mandelbrot.npy, shape=(300, 400), dtype=int32)`
-- **6 processes**: `identical (serial_mandelbrot.npy == mpi_mandelbrot.npy, shape=(300, 400), dtype=int32)`
+أعطى `compare.py` نتيجة `identical` (`shape=(300, 400), dtype=int32`) لجميع الحالات من `1` إلى `6` processes لكلٍ من `mpi_mandelbrot.py` (Fixed) و`mpi_dynamic_mandelbrot.py` (Dynamic).
 
-### جدول الوقت والـ Speedup
+### مقارنة الوقت والـ Speedup (`Serial = 3.3863s`)
 
-تم القياس محلياً على هذا الجهاز مقارنة بوقت الـ Serial (`3.7853s`) باستخدام `MPI.Wtime()`:
-
-| Processes | Total MPI Time (s) | Speedup (`Serial / MPI`) | Correctness |
-| :---: | :---: | :---: | :---: |
-| Serial (Oracle) | `3.7853` | `1.00x` | — |
-| 1 | `3.8693` | `0.98x` | `identical` |
-| 2 | `2.0053` | `1.89x` | `identical` |
-| 3 | `2.2921` | `1.65x` | `identical` |
-| 6 | `1.8020` | `2.10x` | `identical` |
+| Processes | MPI Fixed Time (s) | Fixed Speedup | Fixed Imbalance (`max/min`) | MPI Dynamic Time (s) | Dynamic Speedup | Dynamic Imbalance (`max/min`) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `3.7119` | `0.91x` | `1.00x` | `3.2997` | `1.03x` | `1.00x` (Solo) |
+| 2 | `2.1459` | `1.58x` | `1.02x` | `3.4135` | `0.99x` | `1.00x` (1 Worker) |
+| 3 | `2.6611` | `1.27x` | `3.86x` | `2.0312` | `1.67x` | `1.00x` (2 Workers) |
+| 4 | `2.0686` | `1.64x` | `8.59x` | `1.5711` | `2.16x` | `1.00x` (3 Workers) |
+| 5 | `2.0253` | `1.67x` | `14.08x` | `1.2392` | `2.73x` | `1.00x` (4 Workers) |
+| 6 | `1.5905` | `2.13x` | `23.07x` | `1.1564` | `2.93x` | `1.00x` (5 Workers) |
 
 > **ملاحظة خاصة بالكلاستر (6 processes على 3 nodes):** عند تشغيل 6 processes على 3 nodes، يعمل processان على كل node، مما يسبب مشاركة موارد الذاكرة/المعالج والاتصال داخل نفس الـ node وقد يؤثر على الـ speedup مقارنة بتشغيل process واحد لكل node.
 
-### إثبات مشكلة الـ Load Imbalance (وقت كل Rank)
+### مقارنة توزيع الحمل على 6 processes (Fixed مقابل Dynamic)
 
-مع 6 processes (50 صفاً لكل rank)، نلاحظ تفاوتاً كبيراً جداً بين الـ ranks الطرفية والـ ranks الوسطى لأن نقاط المجموعة تتركز في المنتصف:
+في **MPI Fixed** (50 صفاً لكل rank) تتركز النقاط الثقيلة في المنتصف:
+- `Rank 0` (`[0, 50)`): `0.0822s`
+- `Rank 1` (`[50, 100)`): `0.7464s`
+- `Rank 2` (`[100, 150)`): `1.5902s`
+- `Rank 3` (`[150, 200)`): `1.5810s`
+- `Rank 4` (`[200, 250)`): `0.7201s`
+- `Rank 5` (`[250, 300)`): `0.0689s`
+- نسبة عدم التوازن: **23.07x**.
 
-| Rank | Rows | Compute Time (s) |
-| :---: | :---: | :---: |
-| Rank 0 | `[0, 50)` | `0.0720` |
-| Rank 1 | `[50, 100)` | `0.8700` |
-| Rank 2 | `[100, 150)` | `1.8012` |
-| Rank 3 | `[150, 200)` | `1.7975` |
-| Rank 4 | `[200, 250)` | `0.8522` |
-| Rank 5 | `[250, 300)` | `0.0766` |
-
-- أقل وقت: `0.0720s` (Rank 0) مقابل أعلى وقت: `1.8012s` (Rank 2) — فرق **25.00x**!
-- نفس الظاهرة ظهرت مع 3 processes: Rank 1 أخذ `2.2916s` بينما Rank 0 وRank 2 أخذا `0.6588s` و`0.6908s` (فرق **3.48x**)، ولهذا كان تشغيل 3 processes أبطأ من 2 processes (`2.2921s` مقابل `2.0053s`).
+في **MPI Dynamic** (`chunk_size=5`، `Rank 0` Master و`Ranks 1..5` Workers):
+- `Rank 1` (`65 rows`): `1.1423s`
+- `Rank 2` (`70 rows`): `1.1459s`
+- `Rank 3` (`65 rows`): `1.1404s`
+- `Rank 4` (`55 rows`): `1.1403s`
+- `Rank 5` (`45 rows`): `1.1448s`
+- نسبة عدم التوازن انخفضت من **23.07x** إلى **1.00x**، وتحسن الزمن الكلي على 6 processes من `1.5905s` إلى `1.1564s`. *(لاحظ أن عند `2` processes في Dynamic يعمل worker واحد فقط بينما `Rank 0` ينسّق، لذا يتفوق Dynamic بدايةً من `3` processes فأكثر.)*
 
 ---
 
 ## الحالة الحالية (Status)
 
-- **شغال ومكتمل:**
-  - `serial_mandelbrot.py` (اختبار 100×100 و400×300 وحفظ `.npy` و`.png`).
-  - `mpi_mandelbrot.py` بالتقسيم الثابت للصفوف وإعادة استخدام دالة الـ serial.
-  - `compare.py` وأثبت تطابق `identical` على 1، 2، 3، و6 processes.
-  - قياس الأوقات الكلية وأوقات كل rank وإثبات وجود Load Imbalance.
-- **المرحلة القادمة (بعد الـ Checkpoint):**
-  - تنفيذ التقسيم الديناميكي (Dynamic split / Master-Worker) لمعالجة الـ Load Imbalance وتحسين الـ Speedup.
+- **مكتمل ومختبر:**
+  - `serial_mandelbrot.py` (Oracle + RGB PNG).
+  - `mpi_mandelbrot.py` (MPI Fixed لـ 1–6 processes).
+  - `mpi_dynamic_mandelbrot.py` (MPI Dynamic Master-Worker لـ 1–6 processes).
+  - `compare.py` (نتيجة `identical` لجميع التجارب).
+  - قياس الأوقات والـ Speedup وإثبات الـ Load Imbalance ثم حله.
