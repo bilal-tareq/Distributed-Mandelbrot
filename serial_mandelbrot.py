@@ -56,12 +56,20 @@ def compute_mandelbrot_rows(
 
 
 def save_png(data: np.ndarray, max_iter: int, png_path: str) -> None:
-    """Save a grayscale PNG preview from the iteration count array."""
+    """Save a color RGB PNG preview from the iteration count array."""
+    height, width = data.shape
+    rgb = np.zeros((height, width, 3), dtype=np.uint8)
+
     if max_iter > 0:
-        normalized = (data.astype(np.float64) / max_iter * 255.0).clip(0, 255).astype(np.uint8)
-    else:
-        normalized = np.zeros_like(data, dtype=np.uint8)
-    Image.fromarray(normalized, mode="L").save(png_path)
+        escaped = data < max_iter
+        # Smooth cyclic/log-scaled coloring so low-iteration outer bands stay vivid
+        t = np.log1p(data[escaped].astype(np.float64)) / np.log1p(max_iter)
+        angle = 2.0 * np.pi * (3.0 * t)
+        rgb[escaped, 0] = (127.5 * (1.0 + np.cos(angle + 0.0))).clip(0, 255).astype(np.uint8)
+        rgb[escaped, 1] = (127.5 * (1.0 + np.cos(angle + 2.094))).clip(0, 255).astype(np.uint8)
+        rgb[escaped, 2] = (127.5 * (1.0 + np.cos(angle + 4.188))).clip(0, 255).astype(np.uint8)
+
+    Image.fromarray(rgb, mode="RGB").save(png_path)
 
 
 def parse_args() -> argparse.Namespace:
