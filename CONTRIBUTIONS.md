@@ -1,12 +1,12 @@
 # Contributions & Team Responsibilities
 
-> **ملاحظة للفريق:** استبدلوا الخانات بين الأقواس (`[...]`) بأسمائكم الحقيقية وبريد GitHub المسجل في `git config user.email` قبل التسليم.
+> **ملاحظة للفريق:** استبدلوا الخانات بين الأقواس (`[...]`) بأسمائكم الحقيقية وبريد GitHub الـ noreply (`<username>@users.noreply.github.com`) قبل التسليم لتجنب كشف الإيميلات الشخصية في repo عام، وطابقوا عدد الأعضاء (5 أو 6) مع المسجل رسمياً.
 
 ## Team Members
 
 | Member | GitHub Username | Git `user.email` | Primary Responsibilities |
 | :--- | :--- | :--- | :--- |
-| `Bilal Tareq` | `@bilal-tareq` | `bilaltareq2005@gmail.com` | Repository setup, `.gitignore`, GitHub collaborators & integration |
+| `Bilal Tareq` | `@bilal-tareq` | `bilal-tareq@users.noreply.github.com` | Repository setup, `.gitignore`, GitHub collaborators & integration |
 | `[Member 2]` | `@[username2]` | `[email2@example.com]` | `serial_mandelbrot.py` (Oracle implementation, 100×100 & 400×300 `.npy`/`.png` verification) |
 | `[Member 3]` | `@[username3]` | `[email3@example.com]` | `mpi_mandelbrot.py` (MPI setup, `comm.bcast`, static row split `get_row_range`) |
 | `[Member 4]` | `@[username4]` | `[email4@example.com]` | `mpi_mandelbrot.py` (`comm.Gatherv` collection on rank 0 & `MPI.Wtime()` timing) |
@@ -19,7 +19,7 @@
 
 ```bash
 git config user.name "Your Name"
-git config user.email "your-github-email@example.com"
+git config user.email "your-github-username@users.noreply.github.com"
 ```
 
 ## Milestone Breakdown (Checkpoint)
