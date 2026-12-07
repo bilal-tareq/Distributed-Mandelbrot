@@ -155,6 +155,7 @@ def main() -> None:
         worker_rows_done = None
 
     t_total_end = MPI.Wtime()
+    all_hosts = comm.gather(MPI.Get_processor_name(), root=0)
 
     if rank == 0:
         total_time = t_total_end - t_total_start
@@ -164,13 +165,13 @@ def main() -> None:
 
         print(
             f"MPI Dynamic Mandelbrot ({config['width']}x{config['height']}, "
-            f"max_iter={config['max_iter']}, processes={size}, chunk={config['chunk_size']}) "
-            f"total_time={total_time:.4f}s -> {config['output']}"
+            f"max_iter={config['max_iter']}, processes={size}, chunk={config['chunk_size']}, "
+            f"master={all_hosts[0]}) total_time={total_time:.4f}s -> {config['output']}"
         )
         for r in sorted(worker_compute_times):
             role = "Master/Solo" if size == 1 else "Worker"
             print(
-                f"  Rank {r} ({role}): {worker_rows_done[r]} rows -> "
+                f"  Rank {r} ({role}, {all_hosts[r]}): {worker_rows_done[r]} rows -> "
                 f"compute_time={worker_compute_times[r]:.4f}s"
             )
 

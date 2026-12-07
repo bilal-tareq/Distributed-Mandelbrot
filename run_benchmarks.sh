@@ -3,16 +3,24 @@ set -euo pipefail
 
 mkdir -p results
 
-echo "=== Cluster Environment ===" | tee results/cluster_info.log
-hostname | tee -a results/cluster_info.log
-mpirun --version | head -n 2 | tee -a results/cluster_info.log
-python3 --version | tee -a results/cluster_info.log
-
-# Optional hostfile support: pass HOSTFILE=/path/to/hosts if needed
+HOSTFILE_PATH="${HOSTFILE:-hosts}"
 MPI_HOST_ARGS=""
-if [[ -n "${HOSTFILE:-}" ]]; then
-  MPI_HOST_ARGS="--hostfile ${HOSTFILE}"
+if [[ -f "${HOSTFILE_PATH}" ]]; then
+  MPI_HOST_ARGS="--hostfile ${HOSTFILE_PATH} --map-by node"
 fi
+
+{
+  echo "=== Cluster Environment ==="
+  echo "Master hostname: $(hostname)"
+  mpirun --version | head -n 3
+  python3 --version
+  if [[ -f "${HOSTFILE_PATH}" ]]; then
+    echo "Hostfile (${HOSTFILE_PATH}):"
+    cat "${HOSTFILE_PATH}"
+  fi
+} | tee results/cluster_info.log
+
+echo "Open MPI Cluster (3 nodes: node0, node1, node2 in Docker)" > results/environment_note.txt
 
 echo "=== Serial Oracle ==="
 python3 serial_mandelbrot.py \
@@ -37,4 +45,4 @@ for n in 1 2 3 4 5 6; do
   python3 compare.py results/serial_mandelbrot.npy results/mpi_dynamic_mandelbrot.npy | tee -a results/compare.log
 done
 
-echo "All logs, .npy arrays, and .png images saved in results/"
+echo "All cluster logs, .npy arrays, and .png images saved in results/"

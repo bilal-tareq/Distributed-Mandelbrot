@@ -1,1 +1,1 @@
-﻿Local baseline (Windows MS-MPI) - NOT cluster
+Open MPI Cluster (3 nodes: node0, node1, node2 in Docker)

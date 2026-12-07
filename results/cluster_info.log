@@ -1,0 +1,10 @@
+=== Cluster Environment ===
+Master hostname: node0
+mpirun (Open MPI) 4.1.4
+
+Report bugs to http://www.open-mpi.org/community/help/
+Python 3.11.2
+Hostfile (hosts):
+node0 slots=2
+node1 slots=2
+node2 slots=2

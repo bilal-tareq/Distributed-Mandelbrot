@@ -102,6 +102,7 @@ def main() -> None:
 
     all_compute_times = comm.gather(local_compute_time, root=0)
     all_ranges = comm.gather((start_row, end_row), root=0)
+    all_hosts = comm.gather(MPI.Get_processor_name(), root=0)
 
     if rank == 0:
         total_time = t_total_end - t_total_start
@@ -113,8 +114,10 @@ def main() -> None:
             f"MPI Mandelbrot ({width}x{height}, max_iter={config['max_iter']}, "
             f"processes={size}) total_time={total_time:.4f}s -> {config['output']}"
         )
-        for r, ((r_start, r_end), r_time) in enumerate(zip(all_ranges, all_compute_times)):
-            print(f"  Rank {r}: rows [{r_start}, {r_end}) -> compute_time={r_time:.4f}s")
+        for r, ((r_start, r_end), r_time, r_host) in enumerate(
+            zip(all_ranges, all_compute_times, all_hosts)
+        ):
+            print(f"  Rank {r} ({r_host}): rows [{r_start}, {r_end}) -> compute_time={r_time:.4f}s")
 
         min_t = min(all_compute_times)
         max_t = max(all_compute_times)

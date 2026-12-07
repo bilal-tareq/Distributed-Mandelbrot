@@ -1,4 +1,4 @@
-﻿[Fixed n=1]
+[Fixed n=1]
 identical (results/serial_mandelbrot.npy == results/mpi_mandelbrot.npy, shape=(300, 400), dtype=int32)
 [Dynamic n=1]
 identical (results/serial_mandelbrot.npy == results/mpi_dynamic_mandelbrot.npy, shape=(300, 400), dtype=int32)
