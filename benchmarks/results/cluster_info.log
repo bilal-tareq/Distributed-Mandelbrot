@@ -1,0 +1,15 @@
+date:      2026-12-16T00:39:28+00:00
+master:    node0
+mpirun:    mpirun (Open MPI) 4.1.4
+python:    Python 3.11.2
+numpy: 1.24.2 | mpi4py: 3.1.4 | pillow: 9.4.0
+cpu:       AMD Ryzen 5 7520U with Radeon Graphics (8 cores visible per node)
+image:     400x300, max_iter=500
+hostfile:  benchmarks/hosts
+           node0 slots=2
+           node1 slots=2
+           node2 slots=2
+rank placement check (6 ranks, --map-by node):
+                2 node0
+                2 node1
+                2 node2

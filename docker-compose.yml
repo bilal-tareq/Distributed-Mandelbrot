@@ -1,0 +1,62 @@
+# Distributed Mandelbrot - 3-node Open MPI cluster
+#
+# Same cluster definition as the course lab (lab/config/compose.yaml, project
+# "scx61-week1"): one image, three identical nodes (node0/node1/node2) on a
+# private bridge network, password-less SSH between them, Open MPI 4.1.4 +
+# mpi4py + NumPy + Pillow installed from Debian apt (see docker/Dockerfile).
+#
+# Differences from the lab file (on purpose):
+#   * build context is ./docker inside this repo (Dockerfile + entrypoint.sh copied verbatim)
+#   * the REPO ROOT is bind-mounted at /home/student/work on every node, so mpirun
+#     finds the exact same scripts at the exact same path on all ranks
+#   * container names are prefixed (mandel-node*) so they don't clash with the lab
+#     containers; the HOSTNAMES stay node0/node1/node2 (used by benchmarks/hosts)
+#
+# Usage (from the repo root):
+#   docker compose up -d --build
+#   docker compose exec -u student -w /home/student/work node0 bash
+#   ./run.sh all            # inside node0
+#   docker compose down
+
+name: distributed-mandelbrot
+
+x-node: &node
+  build:
+    context: ./docker
+  image: distributed-mandelbrot-node:latest
+  networks:
+    - clusternet
+  volumes:
+    - ./:/home/student/work
+  healthcheck:
+    test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+    interval: 20s
+    timeout: 2s
+    retries: 3
+    start_period: 5s
+
+services:
+  node0:
+    <<: *node
+    hostname: node0
+    container_name: mandel-node0
+
+  node1:
+    <<: *node
+    hostname: node1
+    container_name: mandel-node1
+    depends_on:
+      node0:
+        condition: service_healthy
+
+  node2:
+    <<: *node
+    hostname: node2
+    container_name: mandel-node2
+    depends_on:
+      node0:
+        condition: service_healthy
+
+networks:
+  clusternet:
+    driver: bridge

@@ -1,3 +1,0 @@
-MPI Mandelbrot (400x300, max_iter=500, processes=1) total_time=6.0293s -> results/mpi_mandelbrot.npy
-  Rank 0 (node0): rows [0, 300) -> compute_time=6.0140s
-  Rank imbalance: min=6.0140s, max=6.0140s, ratio=1.00x

@@ -1,0 +1,1 @@
+Serial Mandelbrot (400x300, max_iter=500) completed in 5.2335s -> benchmarks/results/serial_mandelbrot.npy

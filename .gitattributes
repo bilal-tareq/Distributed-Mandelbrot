@@ -1,2 +1,7 @@
 *.sh text eol=lf
 hosts text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+.env.example text eol=lf
+*.npy binary
+*.png binary

@@ -1,4 +1,14 @@
+# Python cache & virtual environments
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .venv/
+venv/
+
+# Local environment overrides / secrets (keep .env.example tracked)
+.env
+*.pem
+*.key
+
+# Temporary scratch files (keep data/reference/ and benchmarks/results/ tracked)
 tmp_*

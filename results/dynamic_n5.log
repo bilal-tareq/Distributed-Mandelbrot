@@ -1,6 +1,0 @@
-MPI Dynamic Mandelbrot (400x300, max_iter=500, processes=5, chunk=5, master=node0) total_time=1.1221s -> results/mpi_dynamic_mandelbrot.npy
-  Rank 1 (Worker, node1): 85 rows -> compute_time=1.0996s
-  Rank 2 (Worker, node2): 80 rows -> compute_time=1.1038s
-  Rank 3 (Worker, node0): 70 rows -> compute_time=1.1101s
-  Rank 4 (Worker, node1): 65 rows -> compute_time=1.1013s
-  Worker imbalance: min=1.0996s, max=1.1101s, ratio=1.01x

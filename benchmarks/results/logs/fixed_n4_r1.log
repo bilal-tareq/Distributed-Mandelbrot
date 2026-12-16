@@ -1,0 +1,6 @@
+MPI Fixed Mandelbrot (400x300, max_iter=500, processes=4) total_time=1.6137s -> benchmarks/results/mpi_mandelbrot.npy
+  Rank 0 (node0): rows [0, 75) -> compute_time=0.1909s
+  Rank 1 (node1): rows [75, 150) -> compute_time=1.6124s
+  Rank 2 (node2): rows [150, 225) -> compute_time=1.5805s
+  Rank 3 (node0): rows [225, 300) -> compute_time=0.1813s
+  Rank imbalance: min=0.1813s, max=1.6124s, ratio=8.89x
