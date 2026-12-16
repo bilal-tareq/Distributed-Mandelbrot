@@ -12,3 +12,8 @@ venv/
 
 # Temporary scratch files (keep data/reference/ and benchmarks/results/ tracked)
 tmp_*
+benchmarks/results/web_runs/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
