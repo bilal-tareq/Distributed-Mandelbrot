@@ -11,9 +11,17 @@ from collections import defaultdict
 from pathlib import Path
 
 from django.conf import settings
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from .serializers import (
+    BenchmarksResponseSerializer,
+    HealthResponseSerializer,
+    RunMandelbrotRequestSerializer,
+    RunMandelbrotResponseSerializer,
+)
 
 REPO_ROOT: Path = settings.REPO_ROOT
 RESULTS_DIR: Path = REPO_ROOT / "benchmarks" / "results"
@@ -146,6 +154,11 @@ def _parse_run_output(stdout: str, variant: str) -> dict:
 
 
 class HealthView(APIView):
+    @extend_schema(
+        summary="Health check",
+        description="Check backend status and available MPI launcher.",
+        responses=HealthResponseSerializer,
+    )
     def get(self, request):
         return Response({
             "status": "ok",
@@ -155,6 +168,11 @@ class HealthView(APIView):
 
 
 class BenchmarksView(APIView):
+    @extend_schema(
+        summary="Get cluster benchmarks",
+        description="Return saved 3-node Open MPI cluster benchmarks, chunk-size sweep, and output image URLs.",
+        responses=BenchmarksResponseSerializer,
+    )
     def get(self, request):
         results_rows = _read_csv(RESULTS_DIR / "results.csv")
         sweep_rows = _read_csv(RESULTS_DIR / "chunk_sweep.csv")
@@ -180,6 +198,12 @@ class BenchmarksView(APIView):
 
 
 class RunMandelbrotView(APIView):
+    @extend_schema(
+        summary="Run Mandelbrot computation",
+        description="Execute Serial, MPI Fixed, or MPI Dynamic Mandelbrot with custom parameters and return image URL and timing metrics.",
+        request=RunMandelbrotRequestSerializer,
+        responses=RunMandelbrotResponseSerializer,
+    )
     def post(self, request):
         data = request.data
         variant = str(data.get("variant", "dynamic")).lower()
