@@ -10,6 +10,7 @@ const PRESETS = [
 ];
 
 const activeTab = ref("runner");
+const selectedPreset = ref("Classic Full");
 const form = ref({
   variant: "dynamic",
   processes: 6,
@@ -36,6 +37,7 @@ const maxRankTime = computed(() => {
 });
 
 function applyPreset(preset) {
+  selectedPreset.value = preset.name;
   form.value.x_min = preset.x_min;
   form.value.x_max = preset.x_max;
   form.value.y_min = preset.y_min;
@@ -154,6 +156,7 @@ onMounted(fetchBenchmarks);
               :key="p.name"
               type="button"
               class="preset-btn"
+              :class="{ selected: selectedPreset === p.name }"
               @click="applyPreset(p)"
             >
               {{ p.name }}
@@ -347,32 +350,41 @@ h1 { margin: 0; font-size: 1.6rem; }
   background: #7f1d1d; border: 1px solid #ef4444; padding: 12px 16px;
   border-radius: 8px; margin-bottom: 16px;
 }
-.grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+.grid { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 .card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: 12px; padding: 20px; margin-bottom: 20px;
+  min-width: 0; overflow: hidden;
 }
 .card h2 { margin-top: 0; font-size: 1.15rem; }
-.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 0.88rem; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 0.88rem; color: var(--muted); min-width: 0; }
 .field input, .field select {
+  width: 100%; min-width: 0;
   background: #0f172a; border: 1px solid var(--border); color: var(--text);
-  padding: 8px 10px; border-radius: 6px; font-size: 0.95rem;
+  padding: 8px 10px; border-radius: 6px; font-size: 0.92rem;
 }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-.pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+.field input[type="range"] { padding: 0; accent-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pill-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pill-group button, .preset-btn {
   background: #0f172a; color: var(--text); border: 1px solid var(--border);
-  padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+  padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+  transition: border-color 0.15s, background-color 0.15s;
 }
-.pill-group button.selected { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+.pill-group button.selected, .preset-btn.selected {
+  background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent);
+}
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .preset-btn:hover { border-color: var(--accent); }
 .run-btn {
   width: 100%; padding: 11px; border: none; border-radius: 8px;
   background: var(--accent); color: #0f172a; font-weight: 700; font-size: 1rem; cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
 }
+.run-btn:hover:not(:disabled) { opacity: 0.92; }
 .run-btn:disabled { opacity: 0.6; cursor: wait; }
 .empty { color: var(--muted); padding: 40px 16px; text-align: center; }
 .metrics { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
